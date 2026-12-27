@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "A Launchpad Revived %@ verzióját használja.";
 "updatechecker.up-to-date-title" = "Naprakész";
 "updatechecker.view-release" = "Kiadások megtekintése";
+
+/* Search and layout transfer */
+"search.apps" = "Appok keresése";
+"layout.menu" = "Elrendezési adatbázis";
+"layout.system" = "A rendszer Launchpad-elrendezésének importálása…";
+"layout.file" = "Adatbázisfájl importálása…";
+"layout.export" = "Adatbázis exportálása…";
+"layout.restore" = "Előző elrendezés visszaállítása…";
+"layout.invalid" = "A Launchpad adatbázisa nem olvasható.";
+"layout.noBackup" = "Nem található olvasható biztonsági mentés.";
+"layout.confirm" = "Látható appok száma: %lu. Az egyező appok új helyre kerülnek, a többi a sor végére kerül. A jelenlegi elrendezés felülírja az előző biztonsági mentést.";
+"layout.apply" = "Elrendezés alkalmazása";
+"layout.success" = "Átrendezett appok száma: %lu";
+"layout.saveError" = "Sikertelen mentés. Ellenőrizze a célhelyet, majd próbálja újra.";
+"layout.noMatch" = "Nem találhatók egyező appok.";

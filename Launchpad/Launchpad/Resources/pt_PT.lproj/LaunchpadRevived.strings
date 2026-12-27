@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "Está a usar o Launchpad Revived %@.";
 "updatechecker.up-to-date-title" = "Está atualizado";
 "updatechecker.view-release" = "Ver versões";
+
+/* Search and layout transfer */
+"search.apps" = "Pesquisar aplicações";
+"layout.menu" = "Base de dados da disposição";
+"layout.system" = "Importar disposição do Launchpad do sistema…";
+"layout.file" = "Importar ficheiro de base de dados…";
+"layout.export" = "Exportar base de dados…";
+"layout.restore" = "Restaurar disposição anterior…";
+"layout.invalid" = "Não foi possível ler a base de dados do Launchpad.";
+"layout.noBackup" = "Nenhuma cópia de segurança legível.";
+"layout.confirm" = "Aplicações visíveis: %lu. As aplicações correspondentes serão reorganizadas e as restantes ficarão no fim. A disposição atual substituirá a cópia de segurança anterior.";
+"layout.apply" = "Aplicar disposição";
+"layout.success" = "Aplicações reorganizadas: %lu";
+"layout.saveError" = "Não foi possível guardar. Verifique o destino e tente novamente.";
+"layout.noMatch" = "Nenhuma aplicação correspondente.";

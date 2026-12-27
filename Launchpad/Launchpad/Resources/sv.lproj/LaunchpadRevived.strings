@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "Du använder Launchpad Revived %@.";
 "updatechecker.up-to-date-title" = "Du har den senaste versionen";
 "updatechecker.view-release" = "Visa versioner";
+
+/* Search and layout transfer */
+"search.apps" = "Sök appar";
+"layout.menu" = "Layoutdatabas";
+"layout.system" = "Importera systemets Launchpad-layout…";
+"layout.file" = "Importera databasfil…";
+"layout.export" = "Exportera databas…";
+"layout.restore" = "Återställ föregående layout…";
+"layout.invalid" = "Kan inte läsa Launchpad-databasen.";
+"layout.noBackup" = "Ingen läsbar säkerhetskopia hittades.";
+"layout.confirm" = "Synliga appar: %lu. Matchande appar ordnas om och övriga placeras sist. Den aktuella layouten ersätter den förra säkerhetskopian.";
+"layout.apply" = "Använd layout";
+"layout.success" = "Omordnade appar: %lu";
+"layout.saveError" = "Kunde inte spara. Kontrollera målplatsen och försök igen.";
+"layout.noMatch" = "Inga matchande appar hittades.";

@@ -102,7 +102,7 @@ static NSData *LPAppCreateBookmarkData(NSURL *url) {
                                   error:nil];
 }
 
-static id LPAppCreateLiveCalendarCGImage(size_t size) {
+static id LPAppCreateLiveCalendarCGImage(size_t size, BOOL dark) {
     if (size == 0) return nil;
     static Class sCUIKIconClass = Nil;
     static Class sISImageDescriptorClass = Nil;
@@ -142,6 +142,8 @@ static id LPAppCreateLiveCalendarCGImage(size_t size) {
     id rawDesc = [sISImageDescriptorClass alloc];
     id desc = ((InitISDescFn)objc_msgSend)(rawDesc, initDescSel, CGSizeMake(logicalSize, logicalSize), scale);
     if (!desc) return nil;
+    if (dark && [desc respondsToSelector:@selector(setAppearance:)])
+        ((void (*)(id,SEL,NSInteger))objc_msgSend)(desc,@selector(setAppearance:),1);
 
     id isImg = nil;
     if ([icon respondsToSelector:imgForImageDescSel]) {
@@ -171,7 +173,7 @@ static id LPAppCreateLiveCalendarCGImage(size_t size) {
 }
 
 id LPAppCopyLiveCalendarIconForSize(size_t size) {
-    return LPAppCreateLiveCalendarCGImage(size);
+    return LPAppCreateLiveCalendarCGImage(size,NO);
 }
 
 static int LPAppUninstallabilityOfURL(NSURL *url) {
@@ -213,7 +215,100 @@ static int LPAppUninstallabilityOfURL(NSURL *url) {
     return 0;
 }
 
-@implementation LPApp
+// Use the system's dark rendition when available. These images are for
+// display only: the layout database keeps its original, appearance-neutral cache.
+@protocol LPSystemIcon <NSObject>
+- (instancetype)initWithURL:(NSURL *)url;
+- (instancetype)initWithSize:(CGSize)size scale:(CGFloat)scale;
+@end
+
+static id LPDarkImage(NSURL *url, NSUInteger size) {
+    Class iconClass = NSClassFromString(@"ISIcon");
+    Class descriptorClass = NSClassFromString(@"ISImageDescriptor");
+    id<LPSystemIcon> raw = [iconClass alloc];
+    if (!size || ![raw respondsToSelector:@selector(initWithURL:)] ||
+        ![descriptorClass instancesRespondToSelector:@selector(initWithSize:scale:)]) return nil;
+    id icon = [raw initWithURL:url];
+    CGFloat scale = size >= 64 ? 2 : 1;
+    id desc = [(id<LPSystemIcon>)[descriptorClass alloc] initWithSize:CGSizeMake(size/scale,size/scale) scale:scale];
+    if (![desc respondsToSelector:@selector(setAppearance:)] ||
+        ![icon respondsToSelector:@selector(prepareImageForDescriptor:)] ||
+        ![icon respondsToSelector:@selector(imageForDescriptor:)]) return nil;
+    ((void (*)(id,SEL,NSInteger))objc_msgSend)(desc,@selector(setAppearance:),1);
+    ((void (*)(id,SEL,id))objc_msgSend)(icon,@selector(prepareImageForDescriptor:),desc);
+    id image = ((id (*)(id,SEL,id))objc_msgSend)(icon,@selector(imageForDescriptor:),desc);
+    if (![image respondsToSelector:@selector(CGImage)]) return nil;
+    if ([image respondsToSelector:@selector(placeholder)] &&
+        ((BOOL (*)(id,SEL))objc_msgSend)(image,@selector(placeholder))) return nil;
+    CGImageRef cg = ((CGImageRef (*)(id,SEL))objc_msgSend)(image,@selector(CGImage));
+    return cg ? CFBridgingRelease(CGImageRetain(cg)) : nil;
+}
+
+@implementation LPApp {
+    id _darkIcon, _darkMini;
+    NSUInteger _darkSize, _darkMiniSize, _appearanceGeneration;
+    BOOL _usesDarkIcons;
+}
+
+- (id)icon { return _usesDarkIcons && _darkIcon ? _darkIcon : [super icon]; }
+- (id)miniIcon { return _usesDarkIcons && _darkMini ? _darkMini : [super miniIcon]; }
+
+- (void)refreshAppearanceIcons {
+    if (!NSThread.isMainThread) return;
+    NSString *name = [NSApp.effectiveAppearance bestMatchFromAppearancesWithNames:
+        @[NSAppearanceNameAqua,NSAppearanceNameDarkAqua]];
+    BOOL dark = [name isEqual:NSAppearanceNameDarkAqua];
+    NSUInteger large = _largeIconSize, mini = _miniIconSize;
+    if (_usesDarkIcons == dark && (!dark || (_darkSize == large && _darkMiniSize == mini))) return;
+    NSUInteger token = ++_appearanceGeneration;
+    if (!dark) {
+        [self willChangeValueForKey:@"icon"];
+        [self willChangeValueForKey:@"miniIcon"];
+        _usesDarkIcons = NO;
+        _darkIcon = _darkMini = nil;
+        [self didChangeValueForKey:@"miniIcon"];
+        [self didChangeValueForKey:@"icon"];
+        return;
+    }
+    NSURL *url = self.lastURL;
+    if (!url || !large) return;
+    _usesDarkIcons = YES;
+    _darkSize = large;
+    _darkMiniSize = mini;
+    BOOL calendar = [[[self bundleIdentifier] lowercaseString] isEqual:@"com.apple.ical"];
+    static NSOperationQueue *queue;
+    if (!queue) {
+        queue = [NSOperationQueue new];
+        queue.maxConcurrentOperationCount = 4;
+        queue.qualityOfService = NSQualityOfServiceUserInitiated;
+    }
+    [queue addOperationWithBlock:^{
+        id full = calendar ? LPAppCreateLiveCalendarCGImage(large,YES) : LPDarkImage(url,large);
+        id small = calendar ? LPAppCreateLiveCalendarCGImage(mini,YES) : LPDarkImage(url,mini);
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (token != self->_appearanceGeneration) return;
+            [self willChangeValueForKey:@"icon"];
+            [self willChangeValueForKey:@"miniIcon"];
+            self->_darkIcon = full;
+            self->_darkMini = small;
+            [self didChangeValueForKey:@"miniIcon"];
+            [self didChangeValueForKey:@"icon"];
+        });
+    }];
+}
+
+- (void)retrieveImageOfLargeSize:(unsigned long long)large andMiniSize:(unsigned long long)mini {
+    [super retrieveImageOfLargeSize:large andMiniSize:mini];
+    [self refreshAppearanceIcons];
+}
+
+- (void)setCustomIcon:(id)icon {
+    [super setCustomIcon:icon];
+    if (_usesDarkIcons && [[[self bundleIdentifier] lowercaseString] isEqual:@"com.apple.ical"]) {
+        _darkSize = 0;
+        [self refreshAppearanceIcons];
+    }
+}
 
 - (id)initWithSQLStatement:(sqlite3_stmt *)stmt withColumn:(int *)col {
     self = [super initWithSQLStatement:stmt withColumn:col];
@@ -348,8 +443,8 @@ static int LPAppUninstallabilityOfURL(NSURL *url) {
     NSString *bid = [[self bundleIdentifier] lowercaseString];
     NSString *path = [url path];
     if ([bid isEqualToString:@"com.apple.ical"] || [path isEqualToString:@"/System/Applications/Calendar.app"]) {
-        id liveLarge = LPAppCreateLiveCalendarCGImage((size_t)largeSize);
-        id liveMini = LPAppCreateLiveCalendarCGImage((size_t)miniSize);
+        id liveLarge = LPAppCreateLiveCalendarCGImage((size_t)largeSize,NO);
+        id liveMini = LPAppCreateLiveCalendarCGImage((size_t)miniSize,NO);
         if (liveLarge || liveMini) {
             if (imagesBlock) {
                 imagesBlock(liveLarge, liveMini);

@@ -7,6 +7,45 @@
 
 #import "LaunchpadMaster.h"
 
+#import "LPGlass.h"
+
+@implementation LPPageScrollLayer
+- (void)setGlassPlane:(CALayer *)plane {
+    _glassPlane = plane;
+    [self syncPlane];
+}
+- (void)syncPlane {
+    if (!_glassPlane) return;
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    _glassPlane.sublayerTransform = CATransform3DMakeTranslation(-self.bounds.origin.x,0,0);
+    [CATransaction commit];
+}
+- (void)setBounds:(CGRect)bounds {
+    [super setBounds:bounds];
+    [self syncPlane];
+}
+- (void)addAnimation:(CAAnimation *)animation forKey:(NSString *)key {
+    [super addAnimation:animation forKey:key];
+    if (!_glassPlane || ![animation isKindOfClass:CABasicAnimation.class]) return;
+    CABasicAnimation *travel = (CABasicAnimation *)[animation copy];
+    if (![travel.keyPath isEqualToString:@"bounds"] || !travel.fromValue) return;
+    travel.keyPath = @"sublayerTransform.translation.x";
+    travel.fromValue = @(-[travel.fromValue rectValue].origin.x);
+    if (travel.toValue) travel.toValue = @(-[travel.toValue rectValue].origin.x);
+    travel.delegate = nil;
+    [_glassPlane addAnimation:travel forKey:@"LPPageTravel"];
+}
+- (void)removeAllAnimations {
+    [_glassPlane removeAnimationForKey:@"LPPageTravel"];
+    [super removeAllAnimations];
+}
+- (void)removeAnimationForKey:(NSString *)key {
+    if ([key isEqualToString:@"bounds"]) [_glassPlane removeAnimationForKey:@"LPPageTravel"];
+    [super removeAnimationForKey:key];
+}
+@end
+
 static float sSpringboardPageDuration = -1.0f;
 
 @implementation ECPagerLayer
@@ -18,7 +57,7 @@ static float sSpringboardPageDuration = -1.0f;
         _pager = pager;
         _layoutRTL = layoutRTL;
 
-        _scrollLayer = [CAScrollLayer new];
+        _scrollLayer = [self isKindOfClass:ECSBLayer.class] ? [LPPageScrollLayer new] : [CAScrollLayer new];
         _scrollLayer.scrollMode = kCAScrollHorizontally;
 
         _controlLayer = [[ECPagerControlLayer alloc] initWithPager:pager layoutRTL:layoutRTL];

@@ -6,6 +6,7 @@
  */
 
 #import "LPSettingsWindowController.h"
+#import "LPLayoutTransfer.h"
 #import "LPAccessibilitySheetController.h"
 #import "LPUpdateChecker.h"
 #import <ApplicationServices/ApplicationServices.h>
@@ -472,6 +473,21 @@ static const CGFloat LPSettingsWidth = 420.0;
                                                  action:@selector(_clearIconCacheClicked:)];
     clearCacheBtn.bezelStyle = NSBezelStyleRounded;
 
+    NSPopUpButton *layouts = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:YES];
+    [layouts addItemsWithTitles:@[
+        LPLocalized(@"layout.menu", @"Layout Database"),
+        LPLocalized(@"layout.system", @"Import System Launchpad Layout…"),
+        LPLocalized(@"layout.file", @"Import Database File…"),
+        LPLocalized(@"layout.export", @"Export Database…"),
+        LPLocalized(@"layout.restore", @"Restore Previous Layout…")
+    ]];
+    for (NSInteger i=1; i<layouts.numberOfItems; i++) {
+        NSMenuItem *item = [layouts itemAtIndex:i];
+        item.tag = i;
+        item.target = self;
+        item.action = @selector(_layoutTransfer:);
+    }
+
     NSStackView *actionButtonsRow = [NSStackView stackViewWithViews:@[resetBtn, clearCacheBtn]];
     actionButtonsRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     actionButtonsRow.alignment = NSLayoutAttributeCenterY;
@@ -489,6 +505,7 @@ static const CGFloat LPSettingsWidth = 420.0;
         _loginCheckbox,
         _menuBarCheckbox,
         sep2,
+        layouts,
         actionButtonsRow,
     ]];
     stack.orientation = NSUserInterfaceLayoutOrientationVertical;
@@ -672,6 +689,52 @@ static const CGFloat LPSettingsWidth = 420.0;
     NSInteger idx = sender.indexOfSelectedItem;
     NSUInteger mask = (idx >= 1 && idx <= 4) ? (1UL << (idx - 1)) : 0;
     _triggers.customHotCornersMask = mask;
+}
+
+- (void)_layoutTransfer:(NSMenuItem *)sender {
+    NSInteger action = sender.tag;
+    if (action == 0) return;
+    NSError *error = nil;
+    if (action == 3) {
+        NSSavePanel *panel = NSSavePanel.savePanel;
+        panel.nameFieldStringValue = @"Launchpad.sqlite";
+        if (panel.runModal != NSModalResponseOK) return;
+        if (![LPLayoutTransfer exportDatabase:LPLayoutTransfer.database to:panel.URL.path error:&error])
+            [self presentError:error];
+        return;
+    }
+    NSString *path = action == 4 ? LPLayoutTransfer.backup : LPLayoutTransfer.systemDatabase;
+    if (action == 2) {
+        NSOpenPanel *panel = NSOpenPanel.openPanel;
+        panel.allowsMultipleSelection = NO;
+        panel.canChooseDirectories = NO;
+        if (panel.runModal != NSModalResponseOK) return;
+        path = panel.URL.path;
+    }
+    NSAlert *alert = [NSAlert new];
+    NSArray *rows = [LPLayoutTransfer readLayout:path error:&error];
+    if (!rows) {
+        alert.messageText = action == 4 ? LPLocalized(@"layout.noBackup", @"No readable backup found.") :
+            LPLocalized(@"layout.invalid", @"Cannot read this Launchpad database.");
+        alert.informativeText = path.lastPathComponent ?: @"";
+        [alert runModal];
+        return;
+    }
+    alert.messageText = [sender.title stringByReplacingOccurrencesOfString:@"…" withString:@""];
+    NSString *summary = [NSString stringWithFormat:LPLocalized(@"layout.confirm",
+        @"Visible apps: %lu. Matching apps will be rearranged. Other apps will go at the end. Your current layout will replace the previous backup."), (unsigned long)rows.count];
+    alert.informativeText = [NSString stringWithFormat:@"%@\n%@", path.lastPathComponent, summary];
+    [alert addButtonWithTitle:LPLocalized(@"layout.apply", @"Apply Layout")];
+    [alert addButtonWithTitle:LPLocalized(@"common.cancel", @"Cancel")];
+    if (alert.runModal != NSAlertFirstButtonReturn) return;
+    NSUInteger matched = self.onImportLayout(rows, &error);
+    if (!matched) {
+        [self presentError:error];
+        return;
+    }
+    NSAlert *done = [NSAlert new];
+    done.messageText = [NSString stringWithFormat:LPLocalized(@"layout.success", @"Apps rearranged: %lu"),(unsigned long)matched];
+    [done runModal];
 }
 
 - (void)_resetLayoutClicked:(id)sender {

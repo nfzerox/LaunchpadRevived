@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "הנך משתמש ב-Launchpad Revived %@.";
 "updatechecker.up-to-date-title" = "התוכנה מעודכנת";
 "updatechecker.view-release" = "הצג גרסאות";
+
+/* Search and layout transfer */
+"search.apps" = "חיפוש יישומים";
+"layout.menu" = "מסד נתוני הפריסה";
+"layout.system" = "ייבוא פריסת Launchpad מהמערכת…";
+"layout.file" = "ייבוא קובץ מסד נתונים…";
+"layout.export" = "ייצוא מסד הנתונים…";
+"layout.restore" = "שחזור הפריסה הקודמת…";
+"layout.invalid" = "לא ניתן לקרוא את מסד הנתונים של Launchpad.";
+"layout.noBackup" = "לא נמצא גיבוי קריא.";
+"layout.confirm" = "מספר היישומים הגלויים: %lu. היישומים התואמים יסודרו מחדש והשאר יועברו לסוף. הפריסה הנוכחית תחליף את הגיבוי הקודם.";
+"layout.apply" = "החלת הפריסה";
+"layout.success" = "מספר היישומים שסודרו מחדש: %lu";
+"layout.saveError" = "השמירה נכשלה. יש לבדוק את היעד ולנסות שוב.";
+"layout.noMatch" = "לא נמצאו יישומים תואמים.";

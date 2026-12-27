@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "Ви використовуєте Launchpad Revived %@.";
 "updatechecker.up-to-date-title" = "У вас найновіша версія";
 "updatechecker.view-release" = "Переглянути релізи";
+
+/* Search and layout transfer */
+"search.apps" = "Пошук програм";
+"layout.menu" = "База даних розкладки";
+"layout.system" = "Імпортувати системну розкладку Launchpad…";
+"layout.file" = "Імпортувати файл бази даних…";
+"layout.export" = "Експортувати базу даних…";
+"layout.restore" = "Відновити попередню розкладку…";
+"layout.invalid" = "Не вдалося прочитати базу даних Launchpad.";
+"layout.noBackup" = "Немає доступної резервної копії.";
+"layout.confirm" = "Видимих програм: %lu. Відповідні програми буде впорядковано, решту переміщено в кінець. Поточна розкладка замінить попередню резервну копію.";
+"layout.apply" = "Застосувати розкладку";
+"layout.success" = "Переміщено програм: %lu";
+"layout.saveError" = "Не вдалося зберегти. Перевірте місце збереження та повторіть спробу.";
+"layout.noMatch" = "Відповідних програм не знайдено.";

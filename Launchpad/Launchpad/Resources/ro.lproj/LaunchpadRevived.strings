@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "Utilizați Launchpad Revived %@.";
 "updatechecker.up-to-date-title" = "Sunteți la zi";
 "updatechecker.view-release" = "Afișează versiunile";
+
+/* Search and layout transfer */
+"search.apps" = "Caută aplicații";
+"layout.menu" = "Bază de date pentru aranjare";
+"layout.system" = "Importă aranjarea Launchpad din sistem…";
+"layout.file" = "Importă un fișier de bază de date…";
+"layout.export" = "Exportă baza de date…";
+"layout.restore" = "Restaurează aranjarea anterioară…";
+"layout.invalid" = "Baza de date Launchpad nu poate fi citită.";
+"layout.noBackup" = "Nu există o copie de siguranță lizibilă.";
+"layout.confirm" = "Aplicații vizibile: %lu. Aplicațiile corespunzătoare vor fi rearanjate, iar restul vor fi plasate la final. Aranjarea actuală va înlocui copia de siguranță anterioară.";
+"layout.apply" = "Aplică aranjarea";
+"layout.success" = "Aplicații rearanjate: %lu";
+"layout.saveError" = "Salvarea a eșuat. Verifică destinația și încearcă din nou.";
+"layout.noMatch" = "Nu s-au găsit aplicații corespunzătoare.";

@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "Estàs fent servir Launchpad Revived %@.";
 "updatechecker.up-to-date-title" = "Tens l’última versió";
 "updatechecker.view-release" = "Veure versions";
+
+/* Search and layout transfer */
+"search.apps" = "Cerca apps";
+"layout.menu" = "Base de dades de distribució";
+"layout.system" = "Importa la distribució del Launchpad del sistema…";
+"layout.file" = "Importa un fitxer de base de dades…";
+"layout.export" = "Exporta la base de dades…";
+"layout.restore" = "Restaura la distribució anterior…";
+"layout.invalid" = "No es pot llegir aquesta base de dades del Launchpad.";
+"layout.noBackup" = "No hi ha cap còpia de seguretat llegible.";
+"layout.confirm" = "Apps visibles: %lu. Es reorganitzaran les apps coincidents i la resta aniran al final. La distribució actual substituirà la còpia de seguretat anterior.";
+"layout.apply" = "Aplica la distribució";
+"layout.success" = "Apps reorganitzades: %lu";
+"layout.saveError" = "No s’ha pogut desar. Comprova la destinació i torna-ho a provar.";
+"layout.noMatch" = "No s’ha trobat cap app coincident.";

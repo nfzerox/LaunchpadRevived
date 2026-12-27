@@ -10,6 +10,7 @@
 #import "LPRunnable.h"
 
 @interface LPApp : LPRunnable
+- (void)refreshAppearanceIcons;
 - (id)initWithSQLStatement:(sqlite3_stmt *)stmt withColumn:(int *)col;
 - (long long)storageType;
 - (id)storageColumnForProperty:(id)property;

@@ -212,6 +212,7 @@
 - (void)_checkPurgatoryItemsAndAddBackIn;
 - (void)_setupApplicationSources:(BOOL)arg1;
 - (void)_rebuildStateFromDisk;
+- (void)refreshAppearanceIcons;
 - (void)clearIconCache;
 - (void)_refreshItem:(id)arg1 property:(id)arg2;
 - (void)_uninstallRunnable:(id)arg1;

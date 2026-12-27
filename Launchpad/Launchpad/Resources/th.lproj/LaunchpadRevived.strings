@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "คุณกำลังใช้ Launchpad Revived %@";
 "updatechecker.up-to-date-title" = "เป็นเวอร์ชันล่าสุดแล้ว";
 "updatechecker.view-release" = "ดูเวอร์ชันที่เผยแพร่";
+
+/* Search and layout transfer */
+"search.apps" = "ค้นหาแอป";
+"layout.menu" = "ฐานข้อมูลเค้าโครง";
+"layout.system" = "นำเข้าเค้าโครง Launchpad ของระบบ…";
+"layout.file" = "นำเข้าไฟล์ฐานข้อมูล…";
+"layout.export" = "ส่งออกฐานข้อมูล…";
+"layout.restore" = "กู้คืนเค้าโครงก่อนหน้า…";
+"layout.invalid" = "ไม่สามารถอ่านฐานข้อมูล Launchpad ได้";
+"layout.noBackup" = "ไม่พบข้อมูลสำรองที่อ่านได้";
+"layout.confirm" = "จำนวนแอปที่มองเห็น: %lu แอปที่ตรงกันจะถูกจัดเรียงใหม่ ส่วนแอปอื่นจะอยู่ท้ายสุด เค้าโครงปัจจุบันจะแทนที่ข้อมูลสำรองก่อนหน้า";
+"layout.apply" = "ใช้เค้าโครง";
+"layout.success" = "จำนวนแอปที่จัดเรียงใหม่: %lu";
+"layout.saveError" = "บันทึกไม่ได้ โปรดตรวจสอบปลายทางแล้วลองอีกครั้ง";
+"layout.noMatch" = "ไม่พบแอปที่ตรงกัน";

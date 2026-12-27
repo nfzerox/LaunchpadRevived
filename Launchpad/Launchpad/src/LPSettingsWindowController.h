@@ -15,6 +15,7 @@ FOUNDATION_EXTERN NSImage *LPCreateMenuBarIconImage(void);
 @interface LPSettingsWindowController : NSWindowController <NSToolbarDelegate, NSWindowDelegate>
 @property (nonatomic, weak) LPSystemTriggers *triggers;
 @property (nonatomic, copy) void (^onShowMenuBarIconChanged)(BOOL show);
+@property (nonatomic, copy) NSUInteger (^onImportLayout)(NSArray *, NSError **);
 @property (nonatomic, copy) void (^onResetLayout)(void);
 @property (nonatomic, copy) void (^onClearIconCache)(void);
 - (instancetype)initWithTriggers:(LPSystemTriggers *)triggers;

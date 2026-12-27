@@ -6,6 +6,7 @@
  */
 
 #import "LaunchpadMaster.h"
+#import "LPGlass.h"
 
 @interface CALayer (ECSBGroupItemLayerPrivateSPI)
 @property (nonatomic) BOOL allowsHitTesting;
@@ -39,6 +40,7 @@
     if (self != nil) {
         [_imageLayer setContents:nil];
         [self _makeBackdropLayer];
+        if (LPRegisterGlass(_backdropLayer, LPGlassFolder)) _backdropLayer.backgroundColor = NULL;
         [_jitterLayer setSublayers:@[_backdropLayer, _tintLayer, _imageLayer, _labelLayer]];
         [_backdropLayer setOpacity:1.0f];
         _groupShown = NO;

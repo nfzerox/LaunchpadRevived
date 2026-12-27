@@ -367,6 +367,217 @@ static CGRect CGSGlobalToAppKitRect(CGRect cgRect) {
                       cgRect.size.height);
 }
 
+#import "LPGlass.h"
+
+// The legacy renderer owns the foreground layer tree. Keep glass views in
+// AppKit's view hierarchy between that tree and the wallpaper.
+static NSMapTable<CALayer *, NSNumber *> *glassAnchors;
+
+BOOL LPRegisterGlass(CALayer *anchor, LPGlassKind kind) {
+    if (@available(macOS 26.0, *)) {
+        if (!NSThread.isMainThread) return NO;
+        if (!glassAnchors) glassAnchors = [NSMapTable weakToStrongObjectsMapTable];
+        [glassAnchors setObject:@(kind) forKey:anchor];
+        return YES;
+    }
+    return NO;
+}
+
+// Keep input, text selection and IME handling in ECTextInputLayer. AppKit
+// owns the non-editing controls, leaving editing in the original keyboard responder.
+@interface LPSearchChrome : NSView
+@property(nonatomic,strong) NSImageView *loupe;
+@property(nonatomic,strong) NSTextField *hint;
+@property(nonatomic,strong) NSImageView *clear;
+@property(nonatomic) BOOL rtl;
+@end
+
+@implementation LPSearchChrome
+- (instancetype)initWithInput:(ECTextInputLayer *)input {
+    if ((self = [super initWithFrame:input.bounds])) {
+        [input setForegroundColor:NSColor.whiteColor.CGColor];
+        _rtl = input->_layoutRTL;
+        NSImageSymbolConfiguration *symbol = [NSImageSymbolConfiguration
+            configurationWithPointSize:16 weight:NSFontWeightRegular];
+        _loupe = [NSImageView imageViewWithImage:[[NSImage imageWithSystemSymbolName:@"magnifyingglass"
+            accessibilityDescription:nil] imageWithSymbolConfiguration:symbol]];
+        _loupe.contentTintColor = NSColor.whiteColor;
+        _hint = [NSTextField labelWithString:[input placeholderString] ?: @""];
+        _hint.font = [NSFont systemFontOfSize:13 weight:NSFontWeightRegular];
+        _hint.textColor = [NSColor.whiteColor colorWithAlphaComponent:0.72];
+        _hint.alignment = _rtl ? NSTextAlignmentRight : NSTextAlignmentLeft;
+        _clear = [NSImageView imageViewWithImage:[[NSImage imageWithSystemSymbolName:@"xmark.circle.fill"
+            accessibilityDescription:nil] imageWithSymbolConfiguration:symbol]];
+        _clear.contentTintColor = NSColor.whiteColor;
+        _clear.hidden = YES;
+        for (NSView *v in @[_loupe,_hint,_clear]) [self addSubview:v];
+    }
+    return self;
+}
+- (void)layout {
+    [super layout];
+    CGFloat w = NSWidth(self.bounds), y = NSMidY(self.bounds);
+    _loupe.frame = NSMakeRect(_rtl ? w-34 : 15, y-10, 19, 20);
+    _clear.frame = NSMakeRect(_rtl ? 12 : w-32, y-10, 20, 20);
+    CGFloat h = _hint.intrinsicContentSize.height;
+    _hint.frame = NSMakeRect(42, round(y-h/2), MAX(0,w-84), h);
+}
+- (void)syncInput:(ECTextInputLayer *)input {
+    BOOL hasText = [[input stringValue] length] > 0;
+    if (_hint.hidden != hasText) {
+        _hint.hidden = hasText;
+        _clear.hidden = !hasText;
+    }
+    CGFloat opacity = input->_mouseDownInClear ? 1 : 0.7;
+    if (_clear.alphaValue != opacity) _clear.alphaValue = opacity;
+}
+@end
+
+// Keep the source grid in the springboard tree for drag geometry, but
+// display its icon contents in the glass's own local coordinate space.
+@interface LPFolderPreview : NSView
+@property(nonatomic,strong) NSArray<CALayer *> *icons;
+@end
+
+@implementation LPFolderPreview
+- (instancetype)initWithFrame:(NSRect)frame {
+    if ((self = [super initWithFrame:frame])) {
+        self.wantsLayer = YES;
+        self.layer.masksToBounds = YES;
+        NSMutableArray *icons = [NSMutableArray array];
+        for (NSInteger i=0; i<9; i++) {
+            CALayer *icon = [CALayer layer];
+            icon.contentsGravity = kCAGravityResizeAspect;
+            [self.layer addSublayer:icon];
+            [icons addObject:icon];
+        }
+        _icons = icons;
+    }
+    return self;
+}
+- (void)syncGrid:(ECImageGridLayer *)grid size:(CGSize)size {
+    CGFloat side = MIN(size.width,size.height);
+    CGFloat pitch = side * 0.26, iconSize = side * 0.22;
+    NSUInteger start = grid->_rowHeight ? 3 * (NSUInteger)MAX(0,round(-grid->_itemsLayer.bounds.origin.y / grid->_rowHeight)) : 0;
+    CALayer *visible = grid.presentationLayer ?: grid;
+    if (self.alphaValue != visible.opacity) self.alphaValue = visible.opacity;
+    for (NSUInteger i=0; i<9; i++) {
+        CALayer *source = [grid itemLayerAtIndex:start+i];
+        CALayer *icon = _icons[i];
+        id contents = source.hidden ? nil : source.contents;
+        if (icon.contents != contents) icon.contents = contents;
+        if (!contents) continue;
+        if (icon.opacity != source.opacity) icon.opacity = source.opacity;
+        CGFloat col = (NSInteger)(i%3)-1, row = 1-(NSInteger)(i/3);
+        CGFloat x = size.width/2 + (grid->_layoutRTL ? -col : col)*pitch;
+        CGFloat y = size.height/2 + row*pitch;
+        CGRect rect = CGRectMake(x-iconSize/2,y-iconSize/2,iconSize,iconSize);
+        if (!CGRectEqualToRect(icon.frame,rect)) icon.frame = rect;
+    }
+}
+@end
+
+API_AVAILABLE(macos(26.0))
+@interface LPGlassHost : NSView
+@property(nonatomic, weak) NSView *foreground;
+@property(nonatomic, strong) NSView *pages;
+@property(nonatomic, strong) NSMapTable<CALayer *, NSGlassEffectView *> *effects;
+@property(nonatomic, strong) CADisplayLink *link;
+@end
+
+@implementation LPGlassHost
+- (void)setActive:(BOOL)active {
+    [self.link invalidate];
+    self.link = nil;
+    if (!active) {
+        for (NSView *view in self.pages.subviews.copy) [view removeFromSuperview];
+        for (NSView *view in self.subviews.copy)
+            if (view != self.foreground && view != self.pages) [view removeFromSuperview];
+        self.effects = nil;
+        return;
+    }
+    if (!self.effects) self.effects = [NSMapTable weakToStrongObjectsMapTable];
+    [self updateGlass];
+    self.link = [self displayLinkWithTarget:self selector:@selector(tick:)];
+    [self.link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
+}
+
+- (void)tick:(CADisplayLink *)link { [self updateGlass]; }
+
+- (void)updateGlass {
+    CALayer *root = self.foreground.layer;
+    NSMutableSet *unused = [NSMutableSet setWithArray:self.pages.subviews];
+    for (NSView *view in self.subviews)
+        if (view != self.foreground && view != self.pages) [unused addObject:view];
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    for (CALayer *anchor in glassAnchors.keyEnumerator.allObjects) {
+        LPPageScrollLayer *pager = nil;
+        CALayer *node = anchor;
+        CGFloat alpha = 1;
+        while (node && node != root) {
+            if ([node isKindOfClass:LPPageScrollLayer.class]) pager = (LPPageScrollLayer *)node;
+            CALayer *visible = node.presentationLayer ?: node;
+            alpha *= visible.hidden ? 0 : visible.opacity;
+            if (alpha < 0.001) break;
+            node = node.superlayer;
+        }
+        if (node != root) continue;
+        CALayer *source = anchor.presentationLayer;
+        CALayer *target = root.presentationLayer;
+        if (!source || !target) { source = anchor; target = root; }
+        CGRect frame = [source convertRect:source.bounds toLayer:target];
+        LPGlassKind kind = [[glassAnchors objectForKey:anchor] integerValue];
+        BOOL onPage = pager && kind == LPGlassFolder;
+        CGRect viewport = onPage ? CGRectInset(self.bounds,-NSWidth(self.bounds),0) : self.bounds;
+        if (!CGRectIntersectsRect(frame, viewport) || CGRectIsEmpty(frame)) continue;
+        if (onPage) {
+            if (pager.glassPlane != self.pages.layer) pager.glassPlane = self.pages.layer;
+            // Cancel the pager motion already included in convertRect. The
+            // common glass plane applies it once, synchronously with the grid.
+            CALayer *scroll = source == anchor ? pager : (pager.presentationLayer ?: pager);
+            frame.origin.x += scroll.bounds.origin.x;
+        }
+        NSGlassEffectView *glass = [self.effects objectForKey:anchor];
+        if (!glass) {
+            glass = [[NSGlassEffectView alloc] initWithFrame:frame];
+            glass.style = NSGlassEffectViewStyleClear;
+            if (kind == LPGlassSearch) {
+                // The wallpaper is dimmed in both appearances. Keep light content on clear glass.
+                glass.appearance = [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
+                glass.contentView = [[LPSearchChrome alloc] initWithInput:(ECTextInputLayer *)anchor];
+            } else if (kind == LPGlassFolder) {
+                glass.contentView = [[LPFolderPreview alloc] initWithFrame:glass.bounds];
+            }
+            [self.effects setObject:glass forKey:anchor];
+        }
+        NSView *parent = onPage ? self.pages : self;
+        if (glass.superview != parent) {
+            if (onPage) [parent addSubview:glass];
+            else [self addSubview:glass positioned:NSWindowBelow relativeTo:self.foreground];
+        }
+        [unused removeObject:glass];
+        CGFloat radius = kind == LPGlassSearch ? frame.size.height / 2 :
+            source.cornerRadius * frame.size.height / MAX(1, source.bounds.size.height);
+        if (!CGRectEqualToRect(glass.frame, frame)) glass.frame = frame;
+        if (glass.cornerRadius != radius) glass.cornerRadius = radius;
+        if (kind == LPGlassSearch) {
+            [(LPSearchChrome *)glass.contentView syncInput:(ECTextInputLayer *)anchor];
+        } else if (kind == LPGlassFolder) {
+            for (CALayer *child in anchor.superlayer.sublayers) {
+                if (![child isKindOfClass:ECImageGridLayer.class]) continue;
+                if (!child.hidden) child.hidden = YES;
+                [(LPFolderPreview *)glass.contentView syncGrid:(ECImageGridLayer *)child size:frame.size];
+                break;
+            }
+        }
+        if (glass.alphaValue != alpha) glass.alphaValue = alpha;
+    }
+    for (NSView *view in unused) [view removeFromSuperview];
+    [CATransaction commit];
+}
+@end
+
 @implementation WALayerKitWindow {
     LPFullscreenOverlayWindow *_nsWindow;
     LPFullscreenOverlayView *_hostView;
@@ -391,6 +602,22 @@ static CGRect CGSGlobalToAppKitRect(CGRect cgRect) {
 
 - (id)layer {
     return _rootLayer;
+}
+
+- (void)installWallpaperLayer:(CALayer *)wallpaper {
+    if (@available(macOS 26.0, *)) {
+        LPGlassHost *host = [[LPGlassHost alloc] initWithFrame:_hostView.frame];
+        host.wantsLayer = YES;
+        host.foreground = _hostView;
+        _nsWindow.contentView = host;
+        host.pages = [[NSView alloc] initWithFrame:host.bounds];
+        host.pages.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+        host.pages.wantsLayer = YES;
+        [host addSubview:host.pages];
+        [host addSubview:_hostView];
+        wallpaper.zPosition = -1;
+        [host.layer insertSublayer:wallpaper atIndex:0];
+    }
 }
 
 - (NSWindow *)nsWindow {
@@ -587,6 +814,10 @@ static CGRect CGSGlobalToAppKitRect(CGRect cgRect) {
 
 - (void)order:(int)arg1 otherWindow:(unsigned int)arg2 {
     // CGSWindowOrderingMode: kCGSOrderOut = 0, kCGSOrderAbove = 1, kCGSOrderBelow = -1
+    if (@available(macOS 26.0, *)) {
+        if ([_nsWindow.contentView isKindOfClass:LPGlassHost.class])
+            [(LPGlassHost *)_nsWindow.contentView setActive:arg1 != 0];
+    }
     if (arg1 == 0) {
         _orderedOn = NO;
         if (!_isDragOverlay) {

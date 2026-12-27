@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "Je gebruikt Launchpad Revived %@.";
 "updatechecker.up-to-date-title" = "Je bent up-to-date";
 "updatechecker.view-release" = "Bekijk releases";
+
+/* Search and layout transfer */
+"search.apps" = "Zoek apps";
+"layout.menu" = "Lay-outdatabase";
+"layout.system" = "Launchpad-indeling van het systeem importeren…";
+"layout.file" = "Databasebestand importeren…";
+"layout.export" = "Database exporteren…";
+"layout.restore" = "Vorige indeling herstellen…";
+"layout.invalid" = "Deze Launchpad-database kan niet worden gelezen.";
+"layout.noBackup" = "Geen leesbare reservekopie gevonden.";
+"layout.confirm" = "Zichtbare apps: %lu. Overeenkomende apps worden opnieuw gerangschikt, de overige komen achteraan. De huidige indeling vervangt de vorige reservekopie.";
+"layout.apply" = "Indeling toepassen";
+"layout.success" = "Opnieuw gerangschikte apps: %lu";
+"layout.saveError" = "Opslaan mislukt. Controleer de bestemming en probeer het opnieuw.";
+"layout.noMatch" = "Geen overeenkomende apps gevonden.";

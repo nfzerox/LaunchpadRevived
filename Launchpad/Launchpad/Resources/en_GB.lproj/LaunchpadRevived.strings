@@ -83,3 +83,18 @@
 "updatechecker.up-to-date-detail" = "You’re using Launchpad Revived %@.";
 "updatechecker.up-to-date-title" = "You’re Up to Date";
 "updatechecker.view-release" = "View Releases";
+
+/* Search and layout transfer */
+"search.apps" = "Search apps";
+"layout.menu" = "Layout Database";
+"layout.system" = "Import System Launchpad Layout…";
+"layout.file" = "Import Database File…";
+"layout.export" = "Export Database…";
+"layout.restore" = "Restore Previous Layout…";
+"layout.invalid" = "Cannot read this Launchpad database.";
+"layout.noBackup" = "No readable backup found.";
+"layout.confirm" = "Visible apps: %lu. Matching apps will be rearranged. Other apps will go at the end. Your current layout will replace the previous backup.";
+"layout.apply" = "Apply Layout";
+"layout.success" = "Apps rearranged: %lu";
+"layout.saveError" = "Could not save the layout. Check the destination and try again.";
+"layout.noMatch" = "No matching apps found.";

@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "Anda menggunakan Launchpad Revived %@.";
 "updatechecker.up-to-date-title" = "Sudah Versi Terbaru";
 "updatechecker.view-release" = "Lihat Rilis";
+
+/* Search and layout transfer */
+"search.apps" = "Cari app";
+"layout.menu" = "Basis Data Tata Letak";
+"layout.system" = "Impor Tata Letak Launchpad Sistem…";
+"layout.file" = "Impor File Basis Data…";
+"layout.export" = "Ekspor Basis Data…";
+"layout.restore" = "Pulihkan Tata Letak Sebelumnya…";
+"layout.invalid" = "Basis data Launchpad tidak dapat dibaca.";
+"layout.noBackup" = "Tidak ada cadangan yang dapat dibaca.";
+"layout.confirm" = "Jumlah app yang terlihat: %lu. App yang cocok akan diatur ulang dan sisanya ditempatkan di akhir. Tata letak saat ini akan menggantikan cadangan sebelumnya.";
+"layout.apply" = "Terapkan Tata Letak";
+"layout.success" = "Jumlah app yang diatur ulang: %lu";
+"layout.saveError" = "Gagal menyimpan. Periksa tujuan dan coba lagi.";
+"layout.noMatch" = "Tidak ada app yang cocok.";

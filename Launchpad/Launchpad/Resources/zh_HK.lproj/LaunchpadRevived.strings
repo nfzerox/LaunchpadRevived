@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "你目前使用的是 Launchpad Revived %@。";
 "updatechecker.up-to-date-title" = "已是最新版本";
 "updatechecker.view-release" = "檢視發佈版本";
+
+/* Search and layout transfer */
+"search.apps" = "搜尋應用程式";
+"layout.menu" = "佈局資料庫";
+"layout.system" = "匯入系統啟動台佈局…";
+"layout.file" = "從檔案匯入資料庫…";
+"layout.export" = "匯出資料庫…";
+"layout.restore" = "還原上次佈局…";
+"layout.invalid" = "無法讀取此啟動台資料庫。";
+"layout.noBackup" = "找不到可用的備份。";
+"layout.confirm" = "可見的應用程式共 %lu 個。相符的應用程式會重新排列，其餘排在最後。目前佈局將取代上次備份。";
+"layout.apply" = "套用佈局";
+"layout.success" = "已重新排列 %lu 個應用程式";
+"layout.saveError" = "無法儲存佈局。請檢查儲存位置後再試。";
+"layout.noMatch" = "找不到相符的應用程式。";

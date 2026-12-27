@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "Launchpad Revived %@ sürümünü kullanıyorsunuz.";
 "updatechecker.up-to-date-title" = "Güncelsiniz";
 "updatechecker.view-release" = "Sürümleri Görüntüle";
+
+/* Search and layout transfer */
+"search.apps" = "Uygulama ara";
+"layout.menu" = "Yerleşim veritabanı";
+"layout.system" = "Sistemin Launchpad yerleşimini içe aktar…";
+"layout.file" = "Veritabanı dosyasını içe aktar…";
+"layout.export" = "Veritabanını dışa aktar…";
+"layout.restore" = "Önceki yerleşimi geri yükle…";
+"layout.invalid" = "Launchpad veritabanı okunamıyor.";
+"layout.noBackup" = "Okunabilir yedek bulunamadı.";
+"layout.confirm" = "Görünür uygulama sayısı: %lu. Eşleşen uygulamalar yeniden sıralanır, diğerleri sona taşınır. Geçerli yerleşim önceki yedeğin yerini alır.";
+"layout.apply" = "Yerleşimi uygula";
+"layout.success" = "Yeniden sıralanan uygulama sayısı: %lu";
+"layout.saveError" = "Kaydedilemedi. Hedefi kontrol edip yeniden deneyin.";
+"layout.noMatch" = "Eşleşen uygulama bulunamadı.";

@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "Anda sedang menggunakan Launchpad Revived %@.";
 "updatechecker.up-to-date-title" = "Anda Menggunakan Versi Terkini";
 "updatechecker.view-release" = "Lihat Keluaran";
+
+/* Search and layout transfer */
+"search.apps" = "Cari app";
+"layout.menu" = "Pangkalan Data Tataletak";
+"layout.system" = "Import Tataletak Launchpad Sistem…";
+"layout.file" = "Import Fail Pangkalan Data…";
+"layout.export" = "Eksport Pangkalan Data…";
+"layout.restore" = "Pulihkan Tataletak Sebelumnya…";
+"layout.invalid" = "Pangkalan data Launchpad tidak dapat dibaca.";
+"layout.noBackup" = "Tiada sandaran yang boleh dibaca.";
+"layout.confirm" = "Bilangan app yang kelihatan: %lu. App yang sepadan akan disusun semula dan selebihnya diletakkan di akhir. Tataletak semasa akan menggantikan sandaran sebelumnya.";
+"layout.apply" = "Gunakan Tataletak";
+"layout.success" = "Bilangan app yang disusun semula: %lu";
+"layout.saveError" = "Gagal menyimpan. Semak destinasi dan cuba lagi.";
+"layout.noMatch" = "Tiada app yang sepadan.";

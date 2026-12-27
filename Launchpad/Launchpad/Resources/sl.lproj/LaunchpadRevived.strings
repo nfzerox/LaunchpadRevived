@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "Uporabljate Launchpad Revived %@.";
 "updatechecker.up-to-date-title" = "Imate najnovejšo različico";
 "updatechecker.view-release" = "Prikaži izdaje";
+
+/* Search and layout transfer */
+"search.apps" = "Poišči aplikacije";
+"layout.menu" = "Zbirka podatkov postavitve";
+"layout.system" = "Uvozi sistemsko postavitev Launchpada…";
+"layout.file" = "Uvozi datoteko zbirke podatkov…";
+"layout.export" = "Izvozi zbirko podatkov…";
+"layout.restore" = "Obnovi prejšnjo postavitev…";
+"layout.invalid" = "Zbirke podatkov Launchpada ni mogoče prebrati.";
+"layout.noBackup" = "Ni berljive varnostne kopije.";
+"layout.confirm" = "Število vidnih aplikacij: %lu. Ujemajoče se aplikacije bodo prerazporejene, druge bodo na koncu. Trenutna postavitev bo nadomestila prejšnjo varnostno kopijo.";
+"layout.apply" = "Uporabi postavitev";
+"layout.success" = "Število prerazporejenih aplikacij: %lu";
+"layout.saveError" = "Shranjevanje ni uspelo. Preverite cilj in poskusite znova.";
+"layout.noMatch" = "Ni ujemajočih se aplikacij.";

@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "Du bruger Launchpad Revived %@.";
 "updatechecker.up-to-date-title" = "Du er opdateret";
 "updatechecker.view-release" = "Vis udgivelser";
+
+/* Search and layout transfer */
+"search.apps" = "Søg efter apps";
+"layout.menu" = "Layoutdatabase";
+"layout.system" = "Importer systemets Launchpad-layout…";
+"layout.file" = "Importer databasefil…";
+"layout.export" = "Eksporter database…";
+"layout.restore" = "Gendan tidligere layout…";
+"layout.invalid" = "Kan ikke læse Launchpad-databasen.";
+"layout.noBackup" = "Ingen læsbar sikkerhedskopi fundet.";
+"layout.confirm" = "Synlige apps: %lu. Matchende apps omarrangeres, og resten placeres til sidst. Det aktuelle layout erstatter den forrige sikkerhedskopi.";
+"layout.apply" = "Anvend layout";
+"layout.success" = "Omarrangerede apps: %lu";
+"layout.saveError" = "Kunne ikke gemme. Kontroller destinationen, og prøv igen.";
+"layout.noMatch" = "Ingen matchende apps fundet.";

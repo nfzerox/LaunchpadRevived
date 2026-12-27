@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "Käytössäsi on Launchpad Revived %@.";
 "updatechecker.up-to-date-title" = "Käytössäsi on uusin versio";
 "updatechecker.view-release" = "Näytä julkaisut";
+
+/* Search and layout transfer */
+"search.apps" = "Etsi appeja";
+"layout.menu" = "Asettelutietokanta";
+"layout.system" = "Tuo järjestelmän Launchpad-asettelu…";
+"layout.file" = "Tuo tietokantatiedosto…";
+"layout.export" = "Vie tietokanta…";
+"layout.restore" = "Palauta edellinen asettelu…";
+"layout.invalid" = "Launchpad-tietokantaa ei voi lukea.";
+"layout.noBackup" = "Luettavaa varmuuskopiota ei löytynyt.";
+"layout.confirm" = "Näkyviä appeja: %lu. Vastaavat apit järjestetään uudelleen ja muut siirretään loppuun. Nykyinen asettelu korvaa edellisen varmuuskopion.";
+"layout.apply" = "Käytä asettelua";
+"layout.success" = "Uudelleen järjestettyjä appeja: %lu";
+"layout.saveError" = "Tallennus epäonnistui. Tarkista kohde ja yritä uudelleen.";
+"layout.noMatch" = "Vastaavia appeja ei löytynyt.";

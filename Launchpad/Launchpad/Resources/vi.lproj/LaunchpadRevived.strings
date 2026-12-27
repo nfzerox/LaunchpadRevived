@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "Bạn đang dùng Launchpad Revived %@.";
 "updatechecker.up-to-date-title" = "Bạn đang dùng bản mới nhất";
 "updatechecker.view-release" = "Xem bản phát hành";
+
+/* Search and layout transfer */
+"search.apps" = "Tìm ứng dụng";
+"layout.menu" = "Cơ sở dữ liệu bố cục";
+"layout.system" = "Nhập bố cục Launchpad của hệ thống…";
+"layout.file" = "Nhập tệp cơ sở dữ liệu…";
+"layout.export" = "Xuất cơ sở dữ liệu…";
+"layout.restore" = "Khôi phục bố cục trước đó…";
+"layout.invalid" = "Không thể đọc cơ sở dữ liệu Launchpad.";
+"layout.noBackup" = "Không tìm thấy bản sao lưu có thể đọc được.";
+"layout.confirm" = "Số ứng dụng hiển thị: %lu. Các ứng dụng khớp sẽ được sắp xếp lại, các ứng dụng khác được đưa xuống cuối. Bố cục hiện tại sẽ thay thế bản sao lưu trước đó.";
+"layout.apply" = "Áp dụng bố cục";
+"layout.success" = "Số ứng dụng đã sắp xếp lại: %lu";
+"layout.saveError" = "Không thể lưu. Hãy kiểm tra đích và thử lại.";
+"layout.noMatch" = "Không tìm thấy ứng dụng khớp.";

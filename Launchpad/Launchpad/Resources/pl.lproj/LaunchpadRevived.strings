@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "Używasz Launchpad Revived %@.";
 "updatechecker.up-to-date-title" = "Masz najnowszą wersję";
 "updatechecker.view-release" = "Pokaż wydania";
+
+/* Search and layout transfer */
+"search.apps" = "Szukaj aplikacji";
+"layout.menu" = "Baza danych układu";
+"layout.system" = "Importuj systemowy układ Launchpada…";
+"layout.file" = "Importuj plik bazy danych…";
+"layout.export" = "Eksportuj bazę danych…";
+"layout.restore" = "Przywróć poprzedni układ…";
+"layout.invalid" = "Nie można odczytać bazy danych Launchpada.";
+"layout.noBackup" = "Brak czytelnej kopii zapasowej.";
+"layout.confirm" = "Widoczne aplikacje: %lu. Pasujące aplikacje zostaną uporządkowane, a pozostałe trafią na koniec. Bieżący układ zastąpi poprzednią kopię zapasową.";
+"layout.apply" = "Zastosuj układ";
+"layout.success" = "Uporządkowane aplikacje: %lu";
+"layout.saveError" = "Nie udało się zachować układu. Sprawdź miejsce docelowe i spróbuj ponownie.";
+"layout.noMatch" = "Nie znaleziono pasujących aplikacji.";

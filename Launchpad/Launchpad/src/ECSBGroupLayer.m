@@ -6,6 +6,7 @@
  */
 
 #import "LaunchpadMaster.h"
+#import "LPGlass.h"
 #import <objc/message.h>
 
 @implementation ECSBGroupLayer
@@ -56,21 +57,24 @@
         CGColorRelease(maskBg);
         [_maskContainerLayer setMask:_maskLayer];
 
-        Class backdropCls = NSClassFromString(@"CABackdropLayer");
-        _backdropLayer = backdropCls ? [backdropCls new] : [CALayer new];
-        CGColorRef backdropBg = CGColorCreateGenericGray(0.9686, 0.5);
-        [_backdropLayer setBackgroundColor:backdropBg];
-        CGColorRelease(backdropBg);
-        [_backdropLayer setCornerRadius:36.0];
+        _backdropLayer = [CALayer new];
+        if (!LPRegisterGlass(_backdropLayer, LPGlassPanel)) {
+            Class backdropCls = NSClassFromString(@"CABackdropLayer");
+            _backdropLayer = backdropCls ? [backdropCls new] : [CALayer new];
+            CGColorRef backdropBg = CGColorCreateGenericGray(0.9686, 0.5);
+            [_backdropLayer setBackgroundColor:backdropBg];
+            CGColorRelease(backdropBg);
 
-        CAFilter *blurFilter = [CAFilter filterWithType:kCAFilterGaussianBlur];
-        [blurFilter setValue:@YES forKey:@"inputHardEdges"];
-        [blurFilter setValue:@30 forKey:@"inputRadius"];
+            CAFilter *blurFilter = [CAFilter filterWithType:kCAFilterGaussianBlur];
+            [blurFilter setValue:@YES forKey:@"inputHardEdges"];
+            [blurFilter setValue:@30 forKey:@"inputRadius"];
 
-        CAFilter *satFilter = [CAFilter filterWithType:kCAFilterColorSaturate];
-        [satFilter setValue:@(1.8) forKey:@"inputAmount"];
+            CAFilter *satFilter = [CAFilter filterWithType:kCAFilterColorSaturate];
+            [satFilter setValue:@(1.8) forKey:@"inputAmount"];
 
-        [_backdropLayer setBackgroundFilters:@[blurFilter, satFilter]];
+            [_backdropLayer setBackgroundFilters:@[blurFilter, satFilter]];
+        }
+        _backdropLayer.cornerRadius = 36.0;
 
         _tintLayer = [CALayer new];
         [_tintLayer setName:@"tint"];

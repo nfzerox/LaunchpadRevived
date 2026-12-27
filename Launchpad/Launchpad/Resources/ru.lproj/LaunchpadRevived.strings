@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "Вы используете Launchpad Revived %@.";
 "updatechecker.up-to-date-title" = "Установлена последняя версия";
 "updatechecker.view-release" = "Показать релизы";
+
+/* Search and layout transfer */
+"search.apps" = "Поиск приложений";
+"layout.menu" = "База данных раскладки";
+"layout.system" = "Импортировать системную раскладку Launchpad…";
+"layout.file" = "Импортировать файл базы данных…";
+"layout.export" = "Экспортировать базу данных…";
+"layout.restore" = "Восстановить прежнюю раскладку…";
+"layout.invalid" = "Не удалось прочитать базу данных Launchpad.";
+"layout.noBackup" = "Нет доступной резервной копии.";
+"layout.confirm" = "Видимых приложений: %lu. Совпавшие приложения будут упорядочены, остальные окажутся в конце. Текущая раскладка заменит предыдущую резервную копию.";
+"layout.apply" = "Применить раскладку";
+"layout.success" = "Перемещено приложений: %lu";
+"layout.saveError" = "Не удалось сохранить. Проверьте место сохранения и повторите попытку.";
+"layout.noMatch" = "Совпадающих приложений нет.";

@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "你当前使用的是 Launchpad Revived %@。";
 "updatechecker.up-to-date-title" = "已是最新版本";
 "updatechecker.view-release" = "查看发布版本";
+
+/* Search and layout transfer */
+"search.apps" = "搜索应用";
+"layout.menu" = "布局数据库";
+"layout.system" = "导入系统启动台布局…";
+"layout.file" = "从文件导入数据库…";
+"layout.export" = "导出数据库…";
+"layout.restore" = "恢复上一次布局…";
+"layout.invalid" = "无法读取此启动台数据库。";
+"layout.noBackup" = "没有可用的布局备份。";
+"layout.confirm" = "可见应用数量为 %lu。已匹配的应用将按原布局排列，其余应用排在末尾。当前布局将替换上一次备份。";
+"layout.apply" = "应用布局";
+"layout.success" = "已为 %lu 个应用更新布局";
+"layout.saveError" = "无法保存布局。请检查保存位置后重试。";
+"layout.noMatch" = "未找到匹配的应用。";

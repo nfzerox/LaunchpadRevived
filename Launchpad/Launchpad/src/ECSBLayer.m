@@ -95,10 +95,16 @@
                                                          containerWindow:nil];
         [_searchTextInputLayer setFadeWhenNotActive:YES];
         CTFontRef searchFont = CTFontCreateUIFontForLanguage((CTFontUIFontType)0x67, 16.0, NULL);
+        if (@available(macOS 26.0, *)) {
+            if (searchFont) CFRelease(searchFont);
+            searchFont = (__bridge_retained CTFontRef)[NSFont systemFontOfSize:13 weight:NSFontWeightRegular];
+        }
         [_searchTextInputLayer setFont:(__bridge id)searchFont];
         if (searchFont) CFRelease(searchFont);
-        [_searchTextInputLayer setFontSize:16.0];
+        if (@available(macOS 26.0, *)) [_searchTextInputLayer setFontSize:13.0];
+        else [_searchTextInputLayer setFontSize:16.0];
         NSString *searchStr = [[NSBundle mainBundle] localizedStringForKey:@"Search" value:@"" table:nil];
+        if (@available(macOS 26.0, *)) searchStr = [NSBundle.mainBundle localizedStringForKey:@"search.apps" value:searchStr table:@"LaunchpadRevived"];
         [_searchTextInputLayer setPlaceholderString:searchStr];
         CGColorRef white = CGColorCreateGenericGray(1.0, 1.0);
         [_searchTextInputLayer setForegroundColor:white];
@@ -460,8 +466,12 @@
                                                       nrH)];
         [_noResultsLayer setFrame:[_noResultsContainerLayer bounds]];
 
-        double searchX = CGRectGetMidX(bounds) - 125.0;
-        double searchY = CGRectGetMaxY(bounds) - (topMargin + 25.0 - 10.0);
+        double searchWidth = 250.0;
+        if (@available(macOS 26.0, *)) searchWidth = 240.0;
+        double searchX = CGRectGetMidX(bounds) - searchWidth / 2;
+        double searchHeight = 25.0;
+        if (@available(macOS 26.0, *)) searchHeight = MIN(40.0, MAX(25.0, topMargin + 6.0));
+        double searchY = CGRectGetMaxY(bounds) - (topMargin + searchHeight - 10.0);
 
         BOOL disable = ECDisableActionsBegin();
         BOOL hideControl = YES;
@@ -476,7 +486,7 @@
         }
         [_controlLayer setFrame:CGRectMake(0.0, ctrlY, bounds.size.width, 15.0)];
         [_controlLayer layout];
-        [_searchTextInputLayer setFrame:CGRectMake(searchX, searchY, 250.0, 25.0)];
+        [_searchTextInputLayer setFrame:CGRectMake(searchX, searchY, searchWidth, searchHeight)];
         ECDisableActionsEnd(disable);
     } else {
         os_log_error(OS_LOG_DEFAULT, "Layer bounds is too small to layout correctly (%f, %f) - (%f, %f).",

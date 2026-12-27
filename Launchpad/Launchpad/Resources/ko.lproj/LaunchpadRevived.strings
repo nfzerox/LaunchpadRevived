@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "Launchpad Revived %@ 버전을 사용 중입니다.";
 "updatechecker.up-to-date-title" = "최신 버전입니다";
 "updatechecker.view-release" = "릴리스 보기";
+
+/* Search and layout transfer */
+"search.apps" = "앱 검색";
+"layout.menu" = "레이아웃 데이터베이스";
+"layout.system" = "시스템 Launchpad 레이아웃 가져오기…";
+"layout.file" = "데이터베이스 파일 가져오기…";
+"layout.export" = "데이터베이스 내보내기…";
+"layout.restore" = "이전 레이아웃 복원…";
+"layout.invalid" = "Launchpad 데이터베이스를 읽을 수 없습니다.";
+"layout.noBackup" = "읽을 수 있는 백업이 없습니다.";
+"layout.confirm" = "표시되는 앱은 %lu개입니다. 일치하는 앱을 재배치하고 나머지는 끝에 놓습니다. 현재 레이아웃으로 이전 백업을 덮어씁니다.";
+"layout.apply" = "레이아웃 적용";
+"layout.success" = "앱 %lu개를 재배치했습니다";
+"layout.saveError" = "레이아웃을 저장할 수 없습니다. 저장 위치를 확인하고 다시 시도하세요.";
+"layout.noMatch" = "일치하는 앱이 없습니다.";

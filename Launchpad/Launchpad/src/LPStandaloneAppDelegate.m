@@ -6,6 +6,7 @@
  */
 
 #import "LPStandaloneAppDelegate.h"
+#import "LPLayoutTransfer.h"
 #import "LPAccessibilitySheetController.h"
 #import "LPUpdateChecker.h"
 #import <sys/file.h>
@@ -225,6 +226,7 @@ static BOOL LPWasLaunchedAsLoginItem(void) {
     // Instantiate Apple's decompiled LPSpringboard!
     self.springboard = [[LPSpringboard alloc] initWithEnvironment:nil];
     gActiveSpringboard = self.springboard;
+    [NSApp addObserver:self forKeyPath:@"effectiveAppearance" options:0 context:NULL];
     [self.springboard start];
     [self.springboard activate];
 
@@ -992,7 +994,16 @@ static BOOL LPWasLaunchedAsLoginItem(void) {
     }
 }
 
+- (void)observeValueForKeyPath:(NSString *)key ofObject:(id)object change:(NSDictionary *)change context:(void *)context {
+    if (object == NSApp && [key isEqual:@"effectiveAppearance"]) {
+        dispatch_async(dispatch_get_main_queue(), ^{ [self.springboard refreshAppearanceIcons]; });
+    } else {
+        [super observeValueForKeyPath:key ofObject:object change:change context:context];
+    }
+}
+
 - (void)applicationWillTerminate:(NSNotification *)notification {
+    if (self.springboard) [NSApp removeObserver:self forKeyPath:@"effectiveAppearance"];
     (void)notification;
     WALayerKitWindow *win = [self.springboard containerWindow];
     if ([win respondsToSelector:@selector(order:otherWindow:)]) {
@@ -1124,6 +1135,12 @@ static BOOL LPWasLaunchedAsLoginItem(void) {
         __weak typeof(self) weakSelf = self;
         self.settingsController.onShowMenuBarIconChanged = ^(BOOL show) {
             [weakSelf _applyShowMenuBarIcon:show];
+        };
+        self.settingsController.onImportLayout = ^NSUInteger(NSArray *rows, NSError **error) {
+            NSUInteger count = [LPLayoutTransfer apply:rows database:LPLayoutTransfer.database
+                capacity:gSpringboardRows * gSpringboardColumns error:error];
+            if (count) [weakSelf.springboard _rebuildStateFromDisk];
+            return count;
         };
         self.settingsController.onResetLayout = ^{
             [weakSelf _resetLaunchpadLayout];

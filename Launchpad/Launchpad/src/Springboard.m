@@ -418,6 +418,7 @@ static void LPEncodeLayerTreeToFile(CALayer *layer, const char *path) {
                                                      tags:0x400
                                                     level:20];
 
+        [(WALayerKitWindow *)_window installWallpaperLayer:_desktopContainerLayer];
         float scaleFactor = LPDisplayScaleFactor(disp);
         _springboard = [[ECSBSpringboard alloc] initWithHandler:self
                                           numberOfRowsPerPage:gSpringboardRows
@@ -838,6 +839,7 @@ static void LPEncodeLayerTreeToFile(CALayer *layer, const char *path) {
     [_desktopContainerLayer insertSublayer:_desktopLayer atIndex:0];
     [_desktopContainerLayer setFrame:CGRectMake(0, 0, dispBounds.size.width, dispBounds.size.height)];
     [_layer setOpacity:0.0f];
+    if (@available(macOS 26.0, *)) _desktopContainerLayer.opacity = 0.0f;
     if ([_window respondsToSelector:@selector(setMenuBarCoverOpacity:animated:duration:timingFunction:)]) {
         [(id)_window setMenuBarCoverOpacity:0.0f animated:NO duration:0.0 timingFunction:nil];
     }
@@ -882,6 +884,7 @@ static void LPEncodeLayerTreeToFile(CALayer *layer, const char *path) {
     }];
 
     [_layer setOpacity:1.0f];
+    if (@available(macOS 26.0, *)) _desktopContainerLayer.opacity = 1.0f;
     if ([_window respondsToSelector:@selector(setMenuBarCoverOpacity:animated:duration:timingFunction:)]) {
         [(id)_window setMenuBarCoverOpacity:1.0f animated:YES duration:duration timingFunction:enterTiming];
     }
@@ -949,6 +952,7 @@ static void LPEncodeLayerTreeToFile(CALayer *layer, const char *path) {
     }
 
     [_layer setOpacity:0.0f];
+    if (@available(macOS 26.0, *)) _desktopContainerLayer.opacity = 0.0f;
     if ([_window respondsToSelector:@selector(setMenuBarCoverOpacity:animated:duration:timingFunction:)]) {
         [(id)_window setMenuBarCoverOpacity:0.0f animated:YES duration:duration timingFunction:exitTiming];
     }
@@ -2855,6 +2859,11 @@ static void LPCollectRunnablesFromContainer(id container, NSMutableArray *out) {
             LPCollectRunnablesFromContainer(child, out);
         }
     }
+}
+
+- (void)refreshAppearanceIcons {
+    for (id item in _observedItems.copy)
+        if ([item isKindOfClass:LPApp.class]) [item refreshAppearanceIcons];
 }
 
 - (void)clearIconCache {

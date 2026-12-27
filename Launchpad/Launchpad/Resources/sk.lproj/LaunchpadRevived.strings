@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "Používate Launchpad Revived %@.";
 "updatechecker.up-to-date-title" = "Máte najnovšiu verziu";
 "updatechecker.view-release" = "Zobraziť vydania";
+
+/* Search and layout transfer */
+"search.apps" = "Hľadať apky";
+"layout.menu" = "Databáza rozloženia";
+"layout.system" = "Importovať systémové rozloženie Launchpadu…";
+"layout.file" = "Importovať súbor databázy…";
+"layout.export" = "Exportovať databázu…";
+"layout.restore" = "Obnoviť predošlé rozloženie…";
+"layout.invalid" = "Databázu Launchpadu nemožno prečítať.";
+"layout.noBackup" = "Nenašla sa čitateľná záloha.";
+"layout.confirm" = "Počet viditeľných apiek: %lu. Zodpovedajúce apky sa usporiadajú a ostatné sa presunú na koniec. Aktuálne rozloženie nahradí predošlú zálohu.";
+"layout.apply" = "Použiť rozloženie";
+"layout.success" = "Počet usporiadaných apiek: %lu";
+"layout.saveError" = "Uloženie zlyhalo. Skontrolujte cieľ a skúste to znova.";
+"layout.noMatch" = "Nenašli sa zodpovedajúce apky.";

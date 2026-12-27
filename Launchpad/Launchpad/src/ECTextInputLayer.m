@@ -6,6 +6,7 @@
  */
 
 #import "LaunchpadMaster.h"
+#import "LPGlass.h"
 #import <objc/runtime.h>
 
 @interface _ECTextInputLocalState : NSObject
@@ -226,6 +227,7 @@ static char kECTextInputLocalStateKey;
     }
     if (_foregroundColor) {
         st.textLayer.foregroundColor = _foregroundColor;
+        if (_type == 1) st.caretLayer.backgroundColor = _foregroundColor;
     } else {
         CGColorRef white = CGColorCreateGenericGray(1.0, 1.0);
         st.textLayer.foregroundColor = white;
@@ -355,6 +357,7 @@ static char kECTextInputLocalStateKey;
 
         if (_type == 1) {
             _margin = _size.height;
+            if (@available(macOS 26.0, *)) _margin = 42.0;
             [self _setupSearchLayers];
         } else {
             _margin = 4.0;
@@ -510,7 +513,7 @@ static char kECTextInputLocalStateKey;
         }
         ECDisableActionsEnd(changed);
 
-        if (_type == 1 && !actionsAlreadyDisabled) {
+        if (_type == 1 && !actionsAlreadyDisabled && !_magnifyLayer.hidden) {
             [CATransaction begin];
             [CATransaction setAnimationDuration:0.15];
             [CATransaction setAnimationTimingFunction:[CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut]];
@@ -534,7 +537,7 @@ static char kECTextInputLocalStateKey;
         vb(YES);
     }
 
-    if (_type == 1 && !actionsAlreadyDisabled) {
+    if (_type == 1 && !actionsAlreadyDisabled && !_magnifyLayer.hidden) {
         // Match authentic Launchpad: keep typed text & caret hidden/queued while the
         // magnifying glass and placeholder glide smoothly to the left, then reveal
         // and flush queued keystrokes the instant the slide finishes.
@@ -615,7 +618,8 @@ static char kECTextInputLocalStateKey;
     if (_type == 1) {
         ECMultiScaleImageCache *cache = [ECMultiScaleImageCache sharedCache];
 
-        id bgImg = [cache imageWithName:@"ectl_search_background" andScaleFactor:_scaleFactor removingOtherScaleFactors:YES];
+        BOOL native = LPRegisterGlass(self, LPGlassSearch);
+        id bgImg = native ? nil : [cache imageWithName:@"ectl_search_background" andScaleFactor:_scaleFactor removingOtherScaleFactors:YES];
         self.contentsScale = (double)_scaleFactor;
         self.contents = bgImg;
         if (bgImg) {
@@ -626,11 +630,11 @@ static char kECTextInputLocalStateKey;
         }
 
         NSString *loupeName = _layoutRTL ? @"ectl_search_loupe_rtl" : @"ectl_search_loupe";
-        id loupeImg = [cache imageWithName:loupeName andScaleFactor:_scaleFactor removingOtherScaleFactors:YES];
+        id loupeImg = native ? nil : [cache imageWithName:loupeName andScaleFactor:_scaleFactor removingOtherScaleFactors:YES];
         _magnifyLayer.contentsScale = (double)_scaleFactor;
         _magnifyLayer.contents = loupeImg;
 
-        id closeImg = [cache imageWithName:@"ectl_search_close" andScaleFactor:_scaleFactor removingOtherScaleFactors:YES];
+        id closeImg = native ? nil : [cache imageWithName:@"ectl_search_close" andScaleFactor:_scaleFactor removingOtherScaleFactors:YES];
         _cancelSearchLayer.contentsScale = (double)_scaleFactor;
         _cancelSearchLayer.contents = closeImg;
 
@@ -681,7 +685,8 @@ static char kECTextInputLocalStateKey;
 
 - (void)_setupSearchLayers {
     ECMultiScaleImageCache *cache = [ECMultiScaleImageCache sharedCache];
-    id bgImg = (_scaleFactor > 0.0f)
+    BOOL native = LPRegisterGlass(self, LPGlassSearch);
+    id bgImg = (!native && _scaleFactor > 0.0f)
         ? [cache imageWithName:@"ectl_search_background" andScaleFactor:_scaleFactor removingOtherScaleFactors:YES]
         : nil;
     self.contentsScale = (double)_scaleFactor;
@@ -693,12 +698,12 @@ static char kECTextInputLocalStateKey;
     [_cancelSearchLayer setEventDelegate:self];
 
     NSString *loupeName = _layoutRTL ? @"ectl_search_loupe_rtl" : @"ectl_search_loupe";
-    id loupeImg = [cache imageWithName:loupeName andScaleFactor:_scaleFactor removingOtherScaleFactors:YES];
+    id loupeImg = native ? nil : [cache imageWithName:loupeName andScaleFactor:_scaleFactor removingOtherScaleFactors:YES];
     _magnifyLayer.contentsScale = (double)_scaleFactor;
     _magnifyLayer.contents = loupeImg;
     _magnifyLayer.contentsGravity = kCAGravityResizeAspect;
 
-    id closeImg = [cache imageWithName:@"ectl_search_close" andScaleFactor:_scaleFactor removingOtherScaleFactors:YES];
+    id closeImg = native ? nil : [cache imageWithName:@"ectl_search_close" andScaleFactor:_scaleFactor removingOtherScaleFactors:YES];
     _cancelSearchLayer.contentsScale = (double)_scaleFactor;
     _cancelSearchLayer.contents = closeImg;
     _cancelSearchLayer.contentsGravity = kCAGravityResizeAspect;
@@ -762,6 +767,18 @@ static char kECTextInputLocalStateKey;
         return;
     }
 
+    if (@available(macOS 26.0, *)) {
+        // The native glass content paints the symbols. Retain the original
+        // clear hit target so mouse-up and drag-out cancellation still work.
+        _placeholderLayer.opacity = 0;
+        _magnifyLayer.hidden = YES;
+        _cancelSearchLayer.contents = nil;
+        _cancelSearchLayer.frame = CGRectMake(_layoutRTL ? 8 : bounds.size.width-36,
+                                               CGRectGetMidY(bounds)-14, 28, 28);
+        [self _syncLocalEditorVisuals];
+        return;
+    }
+
     CGSize prefSize = [_placeholderLayer preferredFrameSize];
     double placeholderW = prefSize.width;
     double placeholderH = prefSize.height;
@@ -782,32 +799,34 @@ static char kECTextInputLocalStateKey;
         }
     }
 
+    CGFloat placeholderY = 4.0 + floor((bounds.size.height - 25.0) / 2);
     CGRect placeholderFrame;
     CGRect magnifyFrame;
     double cancelX;
 
+    CGFloat inset = bounds.size.height > 25.0 ? 13.0 : 6.0;
     double magY = round(CGRectGetMidY(bounds) - 6.0 - 1.0 + 2.0) - 1.0;
 
     if (!_textFieldActive) {
         double midX = CGRectGetMidX(bounds) - placeholderW * 0.5;
         if (!_layoutRTL) {
-            placeholderFrame = CGRectMake(midX + 12.0, 4.0, placeholderW, placeholderH);
+            placeholderFrame = CGRectMake(midX + 12.0, placeholderY, placeholderW, placeholderH);
             magnifyFrame = CGRectMake(CGRectGetMinX(placeholderFrame) - 20.0, magY, 12.0, 12.0);
-            cancelX = CGRectGetWidth(bounds) - 14.0 - 6.0;
+            cancelX = CGRectGetWidth(bounds) - 14.0 - inset;
         } else {
-            placeholderFrame = CGRectMake(midX - 12.0, 4.0, placeholderW, placeholderH);
+            placeholderFrame = CGRectMake(midX - 12.0, placeholderY, placeholderW, placeholderH);
             magnifyFrame = CGRectMake(CGRectGetMaxX(placeholderFrame) + 8.0, magY, 12.0, 12.0);
-            cancelX = 6.0;
+            cancelX = inset;
         }
     } else {
         if (!_layoutRTL) {
-            magnifyFrame = CGRectMake(7.0, magY, 12.0, 12.0);
-            placeholderFrame = CGRectMake(CGRectGetMaxX(magnifyFrame) + 8.0, 4.0, placeholderW, placeholderH);
-            cancelX = CGRectGetWidth(bounds) - 14.0 - 6.0;
+            magnifyFrame = CGRectMake(inset + 1.0, magY, 12.0, 12.0);
+            placeholderFrame = CGRectMake(CGRectGetMaxX(magnifyFrame) + 8.0, placeholderY, placeholderW, placeholderH);
+            cancelX = CGRectGetWidth(bounds) - 14.0 - inset;
         } else {
-            magnifyFrame = CGRectMake(CGRectGetWidth(bounds) - 19.0, magY, 12.0, 12.0);
-            placeholderFrame = CGRectMake(CGRectGetMinX(magnifyFrame) - (placeholderW + 8.0), 4.0, placeholderW, placeholderH);
-            cancelX = 6.0;
+            magnifyFrame = CGRectMake(CGRectGetWidth(bounds) - 13.0 - inset, magY, 12.0, 12.0);
+            placeholderFrame = CGRectMake(CGRectGetMinX(magnifyFrame) - (placeholderW + 8.0), placeholderY, placeholderW, placeholderH);
+            cancelX = inset;
         }
     }
 

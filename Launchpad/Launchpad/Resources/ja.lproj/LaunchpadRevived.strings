@@ -96,3 +96,18 @@
 "updatechecker.up-to-date-detail" = "Launchpad Revived %@ を使用しています。";
 "updatechecker.up-to-date-title" = "最新バージョンです";
 "updatechecker.view-release" = "リリースを表示";
+
+/* Search and layout transfer */
+"search.apps" = "アプリを検索";
+"layout.menu" = "レイアウトデータベース";
+"layout.system" = "システムのLaunchpad配置を読み込む…";
+"layout.file" = "データベースファイルを読み込む…";
+"layout.export" = "データベースを書き出す…";
+"layout.restore" = "前の配置に戻す…";
+"layout.invalid" = "Launchpadのデータベースを読み込めません。";
+"layout.noBackup" = "読み込めるバックアップがありません。";
+"layout.confirm" = "表示対象のアプリは%lu個です。一致するアプリを並べ替え、残りは末尾に追加します。前回のバックアップは現在の配置で上書きされます。";
+"layout.apply" = "配置を適用";
+"layout.success" = "%lu個のアプリを並べ替えました";
+"layout.saveError" = "配置を保存できません。保存先を確認してやり直してください。";
+"layout.noMatch" = "一致するアプリがありません。";

@@ -17,6 +17,7 @@
     id context; // +0xc8 ()
 }
 - (id)layer;
+- (void)installWallpaperLayer:(CALayer *)wallpaper;
 - (id)initWithFrame:(CGRect)arg1 connection:(unsigned int)arg2 display:(unsigned int)arg3 scaleFactor:(float)arg4 tags:(unsigned long long)arg5 level:(int)arg6;
 - (id)initWithFrame:(CGRect)arg1 connection:(unsigned int)arg2 display:(unsigned int)arg3 tags:(unsigned long long)arg4 level:(int)arg5;
 - (void)dealloc;
