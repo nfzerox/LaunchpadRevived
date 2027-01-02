@@ -7,8 +7,11 @@
 
 #import "LaunchpadMaster.h"
 #import <objc/runtime.h>
+#import "VLPInput.h"
 
 @interface _ECTextInputLocalState : NSObject
+@property (nonatomic, strong) VLPInput *ime;
+@property (nonatomic, strong) NSTextInputContext *context;
 @property (nonatomic, strong) CATextLayer *textLayer;
 @property (nonatomic, strong) CALayer *selectionLayer;
 @property (nonatomic, strong) CALayer *caretLayer;
@@ -487,6 +490,7 @@ static char kECTextInputLocalStateKey;
     if ((_textFieldActive ? YES : NO) == active) {
         return;
     }
+    if (!active) [self vlpEndInput];
     _textFieldActive = active ? 1 : 0;
     _ECTextInputLocalState *st = [self _localState];
     st.activationGeneration += 1;
@@ -590,6 +594,7 @@ static char kECTextInputLocalStateKey;
     if ((_hasFocus ? YES : NO) == hasFocus) {
         return;
     }
+    if (!hasFocus) [self vlpEndInput];
     _hasFocus = hasFocus ? 1 : 0;
     if (hasFocus && !_textFieldActive) {
         [self setTextFieldActive:YES];
@@ -1103,6 +1108,64 @@ static char kECTextInputLocalStateKey;
     return YES;
 }
 
+- (void)vlpEndInput {
+    _ECTextInputLocalState *state = [self _localState];
+    state.ime.publish = nil;
+    [state.context discardMarkedText];
+    [state.context deactivate];
+    state.context = nil;
+    state.ime = nil;
+    _isMarked = NO;
+}
+
+- (BOOL)vlpCompose:(CGEventRef)cg {
+    if (!cg || !NSThread.isMainThread) return NO;
+    NSEvent *key = [NSEvent eventWithCGEvent:cg];
+    if (key.type != NSEventTypeKeyDown) return NO;
+    _ECTextInputLocalState *state = [self _localState];
+    if (!state.ime) {
+        VLPInput *client = [VLPInput new];
+        __weak ECTextInputLayer *weakLayer = self;
+        client.publish = ^(VLPInput *input) {
+            ECTextInputLayer *layer = weakLayer;
+            if (!layer) return;
+            _ECTextInputLocalState *s = [layer _localState];
+            layer->_isMarked = input.hasMarkedText;
+            s.caretIndex = NSMaxRange(input.selectedRange);
+            s.selectionRange = input.selectedRange;
+            s.caretVisible = YES;
+            [layer setStringValue:input.value];
+            [layer _startCaretBlink];
+            [layer _syncLocalEditorVisuals];
+        };
+        client.anchor = ^NSRect{
+            ECTextInputLayer *layer = weakLayer;
+            if (!layer) return NSZeroRect;
+            CALayer *caret = [layer _localState].caretLayer;
+            CGRect box = [caret convertRect:caret.bounds toLayer:nil];
+            CGRect r = [layer->_containerWindow convertRectToGlobal:box];
+            if (r.size.height < 1) r = [layer _getHostFrame];
+            return NSMakeRect(r.origin.x,NSMaxY(NSScreen.screens.firstObject.frame)-CGRectGetMaxY(r),1,MAX(16,r.size.height));
+        };
+        state.ime = client;
+        state.context = [[NSTextInputContext alloc] initWithClient:client];
+        [state.context activate];
+    }
+    VLPInput *client = state.ime;
+    BOOL composing = client.hasMarkedText;
+    if (!composing) {
+        client.value = _stringValue ?: @"";
+        client.selectedRange = state.selectionRange.length ? state.selectionRange : NSMakeRange(state.caretIndex,0);
+    }
+    client.changed = NO;
+    BOOL handled = [state.context handleEvent:key];
+    if (composing && !client.changed && key.keyCode == 53) {
+        [client insertText:@"" replacementRange:client.markedRange];
+        [state.context discardMarkedText];
+    }
+    return composing || handled || client.changed;
+}
+
 - (BOOL)handleKeyEvent:(id)event {
     if (!event) {
         return YES;
@@ -1155,6 +1218,10 @@ static char kECTextInputLocalStateKey;
     BOOL isUp      = (vk == 126 || ch == NSUpArrowFunctionKey || ch == 0x1e || keyData == NSUpArrowFunctionKey);
     BOOL isHome    = (vk == 115 || ch == NSHomeFunctionKey || keyData == NSHomeFunctionKey);
     BOOL isEnd     = (vk == 119 || ch == NSEndFunctionKey || keyData == NSEndFunctionKey);
+
+    BOOL printable = ch >= 0x20 && ch != 0x7f && !(ch >= 0xF700 && ch <= 0xF8FF);
+    if (!cmd && (_isMarked || (printable && !isReturn && !isEscape && !isBacksp && !isFwdDel)) &&
+        [self vlpCompose:rawCG]) return YES;
 
     // Return / Enter -> commit editing
     if (isReturn) {

@@ -9,6 +9,7 @@
 #import <CoreImage/CoreImage.h>
 #import <ImageIO/ImageIO.h>
 #import <dlfcn.h>
+#import "VLPKeys.h"
 
 typedef struct {
     float m11, m12, m13, m14, m15;
@@ -3087,6 +3088,7 @@ static void LPCollectRunnablesFromContainer(id container, NSMutableArray *out) {
     if (result == NSNotFound) {
         result = matchBlock([title lowercaseString]);
     }
+    if (result == NSNotFound && VLPPinyin(title, term)) return 1;
     return result;
 }
 
